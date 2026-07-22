@@ -18,6 +18,20 @@ from .coreio.treedata import DataGroup
 import a5py.physlib as physlib
 from a5py.routines.plotting import pv
 
+
+def _as_int_scalar(value, name="value"):
+    """Return an integer from scalar-like input.
+
+    Accepts Python scalars as well as 1-element arrays/lists (e.g. (1,),
+    (1,1)). Raises if input contains more than one value.
+    """
+    arr = np.asarray(value)
+    if arr.size != 1:
+        raise ValueError(
+            f"Expected a single scalar for {name}, got shape {arr.shape}."
+        )
+    return int(arr.reshape(()).item())
+
 class wall_2D(DataGroup):
     """Contour in Rz-plane that represents an axisymmetric wall.
 
@@ -45,7 +59,7 @@ class wall_2D(DataGroup):
             for key in f[path]:
                 out[key] = f[path][key][:]
                 if key == "nelements":
-                    out[key] = int(out[key])
+                    out[key] = _as_int_scalar(out[key], key)
 
             if path+'/flag' in f:
                 flagAttrs = ['flagIdStrings','flagIdList']
@@ -222,11 +236,15 @@ class wall_2D(DataGroup):
         if z.size != nelements:
             raise ValueError("Size of z does not match the number of elements.")
         if flag is None:
-            flag = np.zeros(shape=(nelements,),dtype=int)
-        elif flag.shape != (nelements,1):
-            raise ValueError(
-                "Shape of flag was " + str(flag.shape) + " but expected ("
-                + str(nelements) + ",1)")
+            flag = np.zeros(shape=(nelements,1), dtype=int)
+        else:
+            flag = np.asarray(flag)
+            if flag.shape == (nelements,):
+                flag = flag.reshape(nelements, 1)
+            elif flag.shape != (nelements,1):
+                raise ValueError(
+                    "Shape of flag was " + str(flag.shape) + " but expected ("
+                    + str(nelements) + ",) or (" + str(nelements) + ",1)")
 
         parent = "wall"
         group  = "wall_2D"
@@ -316,13 +334,18 @@ class wall_3D(DataGroup):
             for key in f[path]:
                 out[key] = f[path][key][:]
                 if key == "nelements":
-                    out[key] = int(out[key])
+                    out[key] = _as_int_scalar(out[key], key)
 
             if "flagIdStrings" in f[path+"/flag"].attrs:
                 flagnames = f[path+"/flag"].attrs.get("flagIdStrings")
                 flagintegers = f[path+"/flag"].attrs.get("flagIdList")
                 labels = {
-                    s.decode('utf-8'):i for s, i in zip(flagnames, flagintegers)
+                    (
+                        s.decode("utf-8")
+                        if isinstance(s, (bytes, np.bytes_))
+                        else str(s)
+                    ): int(i)
+                    for s, i in zip(flagnames, flagintegers)
                     }
                 out["labels"] = labels
             else:

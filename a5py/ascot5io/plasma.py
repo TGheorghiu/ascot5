@@ -33,7 +33,7 @@ class plasma_1D(DataGroup):
             for key in f[path]:
                 out[key] = f[path][key][:]
                 if key in ["nion", "nrho"]:
-                    out[key] = int(out[key])
+                    out[key] = int(np.asarray(out[key]).flat[0])
 
         out["idensity"] = np.transpose(out["idensity"])
         return out
@@ -312,7 +312,7 @@ class plasma_1DS(DataGroup):
             for key in f[path]:
                 out[key] = f[path][key][:]
                 if key in ["nion", "nrho"]:
-                    out[key] = int(out[key])
+                    out[key] = int(np.asarray(out[key]).flat[0])
 
         out["idensity"] = np.transpose(out["idensity"])
         return out
@@ -576,7 +576,7 @@ class plasma_1Dt(DataGroup):
             for key in f[path]:
                 out[key] = f[path][key][:]
                 if key in ["nion", "nrho", "ntime"]:
-                    out[key] = int(out[key])
+                    out[key] = int(np.asarray(out[key]).flat[0])
 
         return out
 
