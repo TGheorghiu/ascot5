@@ -301,7 +301,7 @@ class FL(Marker):
             for key in f[path]:
                 out[key] = f[path][key][:]
                 if key == "n":
-                    out[key] = int(out[key])
+                    out[key] = int(out[key].item())
 
         out["ids"] = out["id"]
         del out["id"]
@@ -579,7 +579,7 @@ class Prt(Marker):
             for key in f[path]:
                 out[key] = f[path][key][:]
                 if key == "n":
-                    out[key] = int(out[key])
+                    out[key] = int(out[key].item())
 
         out["ids"] = out["id"]
         del out["id"]
